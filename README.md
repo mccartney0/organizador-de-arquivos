@@ -20,7 +20,37 @@ Para renomear, selecione arquivos na aba **Arquivos** e clique em **Renomear sel
 
 Para liberar espaço com possibilidade de desfazer, selecione os arquivos e use **Enviar para quarentena**. A aplicação cria `_Organizador_HD_Quarentena` dentro da pasta analisada, move os arquivos mantendo a estrutura relativa e grava `manifest.jsonl`. Na aba **Quarentena / restauração**, é possível restaurar os itens aos caminhos originais, desde que o destino não esteja ocupado.
 
-## Proteções
+## Pastas mais pesadas
+
+Abra a aba **Pastas mais pesadas** e use **Medir pastas da seleção** (o caminho
+informado no topo) ou escolha uma unidade e clique em **Medir unidade**. Esta
+medição é independente da análise de arquivos: inclui pastas ocultas, `.git` e
+caches, sem ler o conteúdo dos arquivos nem seguir links/junctions. A pasta do
+Windows e dependências (`node_modules`, `vendor`, `bower_components`, `.venv`,
+`venv`, `__pycache__`, `Pods`, `.next` e `.nuxt`) são ignoradas, inclusive nos totais.
+O espaço usado da unidade continua mostrando o consumo completo do disco.
+Refaça medições antigas para aplicar essas exclusões.
+
+A tabela começa pelas subpastas imediatas, ordenadas por tamanho, e mostra caminho,
+tamanho acumulado, percentual da raiz, quantidade de arquivos e observações para
+ajudar na decisão. Dê duplo clique para detalhar uma pasta ou marque **Ranking de
+todas as subpastas** para localizar os maiores itens em qualquer profundidade.
+Há busca por caminho, ordenação pelas colunas, abertura no Explorer e cópia do caminho.
+O tamanho de uma pasta já inclui seus descendentes: não some pais e filhos.
+Arquivos diretamente na raiz aparecem no resumo, fora da lista de subpastas.
+
+A medição ocorre em segundo plano, mostra o caminho atual e pode ser interrompida.
+Resultados interrompidos e falhas de acesso são identificados como parciais.
+Pastas inacessíveis não são consideradas vazias com sucesso: a falha aparece no
+relatório. Vínculos ignorados também são contabilizados. Tamanhos são lógicos e
+podem diferir do uso físico por compressão, hardlinks e arquivos somente na nuvem.
+
+O último resultado fica em `%LOCALAPPDATA%\OrganizadorHD\pastas.json` e pode ser
+reaberto por **Último relatório**. A tabela exibe até 1.000 linhas por vez; **Exportar
+pastas CSV** inclui todas as pastas do filtro atual, com data e indicação de resultado
+parcial. Refaça a medição após mover ou apagar arquivos. Esta aba não executa limpezas.
+
+## Proteções de arquivos
 
 A aplicação não apaga permanentemente arquivos durante o fluxo normal. Ela não escolhe sozinha o que deve ser removido. A recomendação de manter o maior arquivo é apenas um auxílio para comparação; confira resolução, duração e conteúdo em seu player antes de colocar algo em quarentena.
 
@@ -43,5 +73,9 @@ O índice fica em `%LOCALAPPDATA%\OrganizadorHD\index.sqlite3`. A tabela princip
 A varredura básica continua sem depender do FFmpeg/ffprobe e não abre nem decodifica vídeos. A análise avançada é opcional, usa os executáveis somente nos vídeos solicitados e ocorre em worker separado. A comparação por tamanho, data, nome, SHA-256 e metadados de vídeo cobre os cenários de limpeza sem alterar o conteúdo.
 
 ## Teste rápido
+
+Os testes automatizados da medição de pastas podem ser executados com
+`py -3 -m unittest discover -s tests -v`. Eles cobrem totais, diretórios ocultos,
+cancelamento, falhas de acesso, junctions/ciclos e observações de segurança.
 
 Para validar a instalação sem tocar em seu acervo, crie uma pasta de teste com alguns arquivos pequenos, analise essa pasta, renomeie uma cópia e envie outra para quarentena. Confirme a restauração pela aba correspondente antes de usar em seu HD principal.

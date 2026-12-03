@@ -27,6 +27,17 @@ O computador conectado usa Windows 11 Home Single Language 64 bits, Python 3.14.
 
 ## Pilha
 
+A aba **Pastas mais pesadas** é implementada em `analise_pastas.py`, separada do
+índice SQLite de arquivos. Ela usa `os.scandir` em worker próprio e acumula os
+tamanhos dos descendentes de baixo para cima, mantendo um registro por diretório,
+sem carregar uma lista de todos os arquivos em memória. Inclui ocultos e caches
+que o indexador de acervos normalmente ignora. Junctions e symlinks são ignorados;
+placeholders de nuvem não são confundidos com vínculos de redirecionamento.
+Falhas são acumuladas nos ancestrais e cancelamento produz um relatório parcial.
+O snapshot JSON fica na pasta de dados do aplicativo; o acervo não é alterado.
+Não há comandos de remoção ou movimentação nessa aba. A interface mostra até
+1.000 diretórios por filtro; a exportação CSV inclui todos os resultados filtrados.
+
 - Python 3.14+
 - Tkinter/ttk para a interface
 - SQLite3 para o índice local

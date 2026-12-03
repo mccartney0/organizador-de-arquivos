@@ -25,6 +25,7 @@ from pathlib import Path
 from tkinter import END, BOTH, LEFT, RIGHT, TOP, X, Y, BOTTOM, BooleanVar, PhotoImage, StringVar, Tk, Toplevel, filedialog, messagebox, simpledialog
 from tkinter import ttk
 from tkinter.scrolledtext import ScrolledText
+from analise_pastas import AbaPastas
 
 APP_NAME = "Organizador HD Local"
 APP_VERSION = "1.0.0"
@@ -543,6 +544,8 @@ class OrganizadorApp:
         self.similar_tab = ttk.Frame(self.notebook, padding=8)
         self.quarantine_tab = ttk.Frame(self.notebook, padding=8)
         self.notebook.add(self.files_tab, text="Arquivos")
+        self.folders_tab = AbaPastas(self.notebook, self.path_var.get)
+        self.notebook.add(self.folders_tab, text="Pastas mais pesadas")
         self.notebook.add(self.duplicates_tab, text="Duplicados exatos")
         self.notebook.add(self.similar_tab, text="Nomes similares")
         self.notebook.add(self.quarantine_tab, text="Quarentena / restauração")
@@ -1818,10 +1821,12 @@ class OrganizadorApp:
         ttk.Button(dialog, text="Fechar", command=dialog.destroy).pack(anchor="e", padx=14, pady=(0, 14))
 
     def on_close(self) -> None:
-        if self.worker and self.worker.is_alive():
+        folders_busy = self.folders_tab.worker and self.folders_tab.worker.is_alive()
+        if (self.worker and self.worker.is_alive()) or folders_busy:
             if not messagebox.askyesno(APP_NAME, "Uma operação está em andamento. Parar e fechar?", parent=self.root):
                 return
             self.cancel_event.set()
+            self.folders_tab.cancelar.set()
         self.db.close()
         self.root.destroy()
 
